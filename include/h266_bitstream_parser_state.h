@@ -59,7 +59,7 @@ struct H266BitstreamParserState {
   std::shared_ptr<struct H266ApsParser::ApsState> GetAps(
       uint32_t aps_params_type, uint32_t aps_id) const;
   // store a parsed APS in the map of its type
-  void SetAps(std::shared_ptr<struct H266ApsParser::ApsState> aps);
+  void SetAps(const std::shared_ptr<struct H266ApsParser::ApsState>& aps);
 };
 
 }  // namespace h266nal

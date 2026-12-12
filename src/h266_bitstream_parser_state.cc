@@ -89,7 +89,7 @@ H266BitstreamParserState::GetAps(uint32_t aps_params_type,
 }
 
 void H266BitstreamParserState::SetAps(
-    std::shared_ptr<struct H266ApsParser::ApsState> aps) {
+    const std::shared_ptr<struct H266ApsParser::ApsState>& aps) {
   if (aps == nullptr) {
     return;
   }

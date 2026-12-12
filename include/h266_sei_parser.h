@@ -20,8 +20,8 @@ namespace h266nal {
 // an unrecognised type above 32767 would be truncated rather than
 // carried through as unknown. The base type is also part of the mangled
 // name of anything taking a SeiType, so narrowing it breaks the ABI.
-// NOLINTNEXTLINE(performance-enum-size)
 // Section D.2.1: SEI payload types
+// NOLINTNEXTLINE(performance-enum-size)
 enum class SeiType {
   buffering_period = 0,
   pic_timing = 1,
