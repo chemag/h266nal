@@ -44,6 +44,7 @@ add_library(h266nal
     h266_sei_parser.cc
     h266_nal_unit_payload_parser.cc
     h266_nal_unit_parser.cc
+    h266_configuration_box_parser.cc
     h266_bitstream_parser.cc
 )
 

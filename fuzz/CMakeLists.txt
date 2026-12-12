@@ -58,6 +58,7 @@ add_fuzzer(h266_slice_layer_parser_fuzzer)
 add_fuzzer(h266_aud_parser_fuzzer)
 add_fuzzer(h266_sei_parser_fuzzer)
 add_fuzzer(h266_nal_unit_parser_fuzzer)
+add_fuzzer(h266_configuration_box_parser_fuzzer)
 add_fuzzer(h266_bitstream_parser_fuzzer)
 
 if(NOT H266NAL_SMALL_FOOTPRINT)

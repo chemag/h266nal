@@ -60,6 +60,16 @@ trace does not cover everything: ffmpeg does not trace EOS, EOB, or FD NAL
 units, nor the payload of buffering period and picture timing SEIs (see the
 end of FEATURES.txt).
 
+The vvcC box payloads (the bytes after the 8-byte box header: the FullBox
+version and flags, then the VvcDecoderConfigurationRecord) are what ffmpeg
+writes when muxing a stream into MP4 (`ffmpeg -c:v copy -f mp4`), extracted
+with `extract_box.py`. They feed the vvcC parser unit test and fuzzer.
+
+| File                      | From                     | Contents                                                |
+|---------------------------|--------------------------|---------------------------------------------------------|
+| `vvc.420.8bit.vvenc.vvcc` | `vvc.420.8bit.vvenc.266` | 6 sublayers, frame-only constraint, SPS and PPS arrays  |
+| `vvc.ra.uvg266.vvcc`      | `vvc.ra.uvg266.266`      | 2 sublayers, 1 sub-profile, SPS and PPS arrays          |
+
 
 # 2. Recipe notes
 

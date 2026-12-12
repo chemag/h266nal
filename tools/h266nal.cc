@@ -28,11 +28,14 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <string>
+#include <vector>
 
 #include "config.h"
 #include "h266_bitstream_parser.h"
 #include "h266_common.h"
+#include "h266_configuration_box_parser.h"
 #include "h266_utils.h"
 #include "rtc_common.h"
 
@@ -58,6 +61,7 @@ typedef struct arg_options {
   int nalu_length_bytes;
   int frames_per_second;
   char* infile;
+  char* vvcc_file;
   char* outfile;
 } arg_options;
 
@@ -75,6 +79,7 @@ arg_options DEFAULT_OPTIONS{
     .nalu_length_bytes = -1,
     .frames_per_second = 30,
     .infile = nullptr,
+    .vvcc_file = nullptr,
     .outfile = nullptr,
 };
 
@@ -85,6 +90,9 @@ void usage(char* name) {
           DEFAULT_OPTIONS.debug);
   fprintf(stderr, "\t-q:\t\tZero debug verbosity\n");
   fprintf(stderr, "\t-i <infile>:\t\tH266 file to parse [default: stdin]\n");
+  fprintf(stderr,
+          "\t--vvcc-file <infile>:\t\tvvcC file to parse bitstream state from "
+          "[default: none]\n");
   fprintf(stderr, "\t-o <output>:\t\tH266 parsing output [default: stdout]\n");
   fprintf(stderr, "\t--dump-all\t\tDump all the parsed contents\n");
   fprintf(stderr, "\t--dump-length\t\tDump only the length information\n");
@@ -151,6 +159,7 @@ enum {
   NO_ADD_CONTENTS_FLAG_OPTION,
   NALU_LENGTH_BYTES_OPTION,
   FRAMES_PER_SECOND_OPTION,
+  VVCC_FILE_OPTION,
   VERSION_OPTION,
   HELP_OPTION
 };
@@ -191,6 +200,7 @@ int parse_args(int argc, char** argv, arg_options* options) {
       {"no-add-contents", no_argument, NULL, NO_ADD_CONTENTS_FLAG_OPTION},
       {"nalu-length-bytes", required_argument, NULL, NALU_LENGTH_BYTES_OPTION},
       {"frames-per-second", required_argument, NULL, FRAMES_PER_SECOND_OPTION},
+      {"vvcc-file", required_argument, NULL, VVCC_FILE_OPTION},
       {"version", no_argument, NULL, VERSION_OPTION},
       {"help", no_argument, NULL, HELP_OPTION},
       {NULL, 0, NULL, 0}};
@@ -312,6 +322,10 @@ int parse_args(int argc, char** argv, arg_options* options) {
         options->frames_per_second = static_cast<int>(val);
       } break;
 
+      case VVCC_FILE_OPTION:
+        options->vvcc_file = optarg;
+        break;
+
       case VERSION_OPTION:
         fprintf(stdout, "version: %s\n", PROJECT_VERSION);
         exit(0);
@@ -329,7 +343,7 @@ int parse_args(int argc, char** argv, arg_options* options) {
   }
 
   // check there is at least a valid input file to parser
-  if (options->infile == nullptr) {
+  if (options->infile == nullptr && options->vvcc_file == nullptr) {
     fprintf(stderr, "error: need at least one input file to parse\n");
     usage(argv[0]);
   }
@@ -363,6 +377,8 @@ int main(int argc, char** argv) {
     printf("options.debug = %i\n", options.debug);
     printf("options.infile = %s\n",
            (options.infile == nullptr) ? "null" : options.infile);
+    printf("options.vvcc_file = %s\n",
+           (options.vvcc_file == nullptr) ? "null" : options.vvcc_file);
     printf("options.outfile = %s\n",
            (options.outfile == nullptr) ? "null" : options.outfile);
   }
@@ -386,8 +402,32 @@ int main(int argc, char** argv) {
   parsing_options.add_checksum = options.add_checksum;
   parsing_options.add_resolution = options.add_resolution;
 
-  // 2. prepare the bitstream parser state (to keep the parameter sets)
+  // 2. parse vvcC
   h266nal::H266BitstreamParserState bitstream_parser_state;
+  std::shared_ptr<h266nal::H266ConfigurationBoxParser::ConfigurationBoxState>
+      configuration_box;
+  if (options.vvcc_file != nullptr) {
+    // use bitstream parser state to keep the parameter set NALUs
+    // 2.1. read vvcc_file into buffer
+    std::vector<uint8_t> vvcc_buffer;
+    if (h266nal::H266Utils::ReadFile(options.vvcc_file, vvcc_buffer) < 0) {
+      return -1;
+    }
+    uint8_t* vvcc_data = vvcc_buffer.data();
+    size_t vvcc_length = vvcc_buffer.size();
+
+    // 2.2. parse the vvcC structure
+    configuration_box =
+        h266nal::H266ConfigurationBoxParser::ParseConfigurationBox(
+            vvcc_data, vvcc_length, &bitstream_parser_state, parsing_options);
+    if (configuration_box == nullptr) {
+      // cannot parse the NalUnit
+#ifdef FPRINT_ERRORS
+      fprintf(stderr, "error: cannot parse buffer into H266ConfigurationBox\n");
+#endif  // FPRINT_ERRORS
+      return -1;
+    }
+  }
 
   // 3. parse bitstream
   h266nal::reset_unimplemented_count();
@@ -432,6 +472,12 @@ int main(int argc, char** argv) {
   }
 
   int indent_level = (options.as_one_line) ? -1 : 0;
+  if (options.vvcc_file != nullptr) {
+    // 4.2. dump the contents of the configuration box
+    configuration_box->fdump(outfp, indent_level, parsing_options);
+    fprintf(outfp, "\n");
+  }
+
   if (options.infile != nullptr) {
     if (options.dumpmode == dump_length) {
       // add a CSV header

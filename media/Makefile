@@ -59,8 +59,15 @@ STREAMS = \
 
 BSF = $(STREAMS:=.bsf)
 
+# vvcC box payloads (FullBox version and flags, then the
+# VvcDecoderConfigurationRecord, without the 8-byte box header), from
+# muxing a stream into MP4 with ffmpeg
+VVCC = \
+    vvc.420.8bit.vvenc.vvcc \
+    vvc.ra.uvg266.vvcc
 
-all: $(STREAMS) $(BSF)
+
+all: $(STREAMS) $(BSF) $(VVCC)
 
 .PHONY: all check verify clean
 
@@ -281,6 +288,11 @@ vvc.eos.vvenc.266:
 	    printf '\000\000\000\001\000\261'; } > $@
 	\rm -f $@.yuv $@.1 $@.2
 
+%.vvcc: %.266 extract_box.py
+	ffmpeg -loglevel error -y -i $< -c:v copy -f mp4 $@.mp4
+	./extract_box.py vvcC $@.mp4 $@
+	\rm -f $@.mp4
+
 %.266.bsf: %.266
 	ffmpeg -i $^ -c:v copy -bsf:v trace_headers -f null - > $@ 2>&1
 
@@ -302,4 +314,4 @@ check: $(BSF)
 	./check_trace.py --h266nal $(H266NAL) $(STREAMS)
 
 clean:
-	\rm -f $(STREAMS) $(BSF)
+	\rm -f $(STREAMS) $(BSF) $(VVCC)

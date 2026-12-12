@@ -50,12 +50,12 @@ $ make test
 Running tests...
 Test project ...h266nal/build
       Start  1: h266_common_unittest
- 1/35 Test  #1: h266_common_unittest ...........................   Passed    0.00 sec
+ 1/36 Test  #1: h266_common_unittest ...........................   Passed    0.00 sec
 ...
-      Start 35: h266_rtp_parser_unittest
-35/35 Test #35: h266_rtp_parser_unittest .......................   Passed    0.00 sec
+      Start 36: h266_rtp_parser_unittest
+36/36 Test #36: h266_rtp_parser_unittest .......................   Passed    0.00 sec
 
-100% tests passed, 0 tests failed out of 35
+100% tests passed, 0 tests failed out of 36
 ```
 
 Or to test any of the unittests:
@@ -114,6 +114,18 @@ selects the NAL unit length mode (e.g. 4 for the NAL units of an MP4
 sample), and `--dump-length` dumps, for each picture, its size and its
 first slice values (`first_slice_in_pic_flag`, `sh_slice_address`, and
 `ph_pic_order_cnt_lsb`) as CSV.
+
+`--vvcc-file` parses a vvcC box payload (the bytes after the 8-byte box
+header: the FullBox version and flags, then the
+VvcDecoderConfigurationRecord of ISO/IEC 14496-15, Section 11.2.4.2), as
+h265nal's `--hvcc-file` does for hvcC. Its parameter set NAL units go into
+the bitstream parser state, so that the NAL units of MP4 samples (which may
+not repeat them) can be parsed next. `media/extract_box.py` extracts a box
+payload from a (small) MP4 file.
+
+```
+$ ./tools/h266nal --vvcc-file file.vvcc -i samples.bin --nalu-length-bytes 4
+```
 
 
 # 4. Programmatic Integration Operation
@@ -243,36 +255,37 @@ as in h265nal: a `State` struct (with deleted copy and move), a static
 the standard each structure comes from (e.g. "7.3.2.4 sps"), and the
 fields keep the names of the standard.
 
-| Structure                                    | Section       | Parser                                    |
-|----------------------------------------------|---------------|-------------------------------------------|
-| `nal_unit_header()`                          | 7.3.1.2       | `H266NalUnitHeaderParser`                 |
-| `nal_unit()`                                 | 7.3.1.1       | `H266NalUnitParser`                       |
-| `operating_point_information_rbsp()`         | 7.3.2.2       | `H266OpiParser`                           |
-| `decoding_capability_information_rbsp()`     | 7.3.2.1       | `H266DciParser`                           |
-| `video_parameter_set_rbsp()`                 | 7.3.2.3       | `H266VpsParser`                           |
-| `seq_parameter_set_rbsp()`                   | 7.3.2.4       | `H266SpsParser`                           |
-| `sps_range_extension()`                      | 7.3.2.23      | `H266SpsRangeExtensionParser`             |
-| `pic_parameter_set_rbsp()`                   | 7.3.2.5       | `H266PpsParser`                           |
-| `adaptation_parameter_set_rbsp()`            | 7.3.2.6       | `H266ApsParser`                           |
-| `alf_data()`                                 | 7.3.2.18      | `H266AlfDataParser`                       |
-| `lmcs_data()`                                | 7.3.2.19      | `H266LmcsDataParser`                      |
-| `scaling_list_data()`                        | 7.3.2.20      | `H266ScalingListDataParser`               |
-| `vui_payload()`                              | 7.3.2.21      | `H266VuiPayloadParser`                    |
-| `vui_parameters()`                           | H.274 7.2     | `H266VuiParametersParser`                 |
-| `picture_header_structure()`                 | 7.3.2.8       | `H266PictureHeaderParser`                 |
-| `access_unit_delimiter_rbsp()`               | 7.3.2.9       | `H266AudParser`                           |
-| `sei_rbsp()`, `sei_message()`                | 7.3.2.13, 7.3.6 | `H266SeiRbspParser`, `H266SeiMessageParser` |
-| `slice_layer_rbsp()`                         | 7.3.2.14      | `H266SliceLayerParser`                    |
-| `profile_tier_level()`                       | 7.3.3.1       | `H266ProfileTierLevelParser`              |
-| `general_constraints_info()`                 | 7.3.3.2       | `H266GeneralConstraintsInfoParser`        |
-| `dpb_parameters()`                           | 7.3.4         | `H266DpbParametersParser`                 |
-| `general_timing_hrd_parameters()`            | 7.3.5.1       | `H266GeneralTimingHrdParametersParser`    |
-| `ols_timing_hrd_parameters()`                | 7.3.5.2       | `H266OlsTimingHrdParametersParser`        |
-| `sublayer_hrd_parameters()`                  | 7.3.5.3       | `H266SublayerHrdParametersParser`         |
-| `slice_header()`                             | 7.3.7         | `H266SliceHeaderParser`                   |
-| `pred_weight_table()`                        | 7.3.8         | `H266PredWeightTableParser`               |
-| `ref_pic_lists()`                            | 7.3.9         | `H266RefPicListsParser`                   |
-| `ref_pic_list_struct()`                      | 7.3.10        | `H266RefPicListStructParser`              |
+| Structure                                | Section           | Parser                                      |
+|------------------------------------------|-------------------|---------------------------------------------|
+| `nal_unit_header()`                      | 7.3.1.2           | `H266NalUnitHeaderParser`                   |
+| `nal_unit()`                             | 7.3.1.1           | `H266NalUnitParser`                         |
+| `VvcDecoderConfigurationRecord` (vvcC)   | 14496-15 11.2.4.2 | `H266ConfigurationBoxParser`                |
+| `operating_point_information_rbsp()`     | 7.3.2.2           | `H266OpiParser`                             |
+| `decoding_capability_information_rbsp()` | 7.3.2.1           | `H266DciParser`                             |
+| `video_parameter_set_rbsp()`             | 7.3.2.3           | `H266VpsParser`                             |
+| `seq_parameter_set_rbsp()`               | 7.3.2.4           | `H266SpsParser`                             |
+| `sps_range_extension()`                  | 7.3.2.23          | `H266SpsRangeExtensionParser`               |
+| `pic_parameter_set_rbsp()`               | 7.3.2.5           | `H266PpsParser`                             |
+| `adaptation_parameter_set_rbsp()`        | 7.3.2.6           | `H266ApsParser`                             |
+| `alf_data()`                             | 7.3.2.18          | `H266AlfDataParser`                         |
+| `lmcs_data()`                            | 7.3.2.19          | `H266LmcsDataParser`                        |
+| `scaling_list_data()`                    | 7.3.2.20          | `H266ScalingListDataParser`                 |
+| `vui_payload()`                          | 7.3.2.21          | `H266VuiPayloadParser`                      |
+| `vui_parameters()`                       | H.274 7.2         | `H266VuiParametersParser`                   |
+| `picture_header_structure()`             | 7.3.2.8           | `H266PictureHeaderParser`                   |
+| `access_unit_delimiter_rbsp()`           | 7.3.2.9           | `H266AudParser`                             |
+| `sei_rbsp()`, `sei_message()`            | 7.3.2.13, 7.3.6   | `H266SeiRbspParser`, `H266SeiMessageParser` |
+| `slice_layer_rbsp()`                     | 7.3.2.14          | `H266SliceLayerParser`                      |
+| `profile_tier_level()`                   | 7.3.3.1           | `H266ProfileTierLevelParser`                |
+| `general_constraints_info()`             | 7.3.3.2           | `H266GeneralConstraintsInfoParser`          |
+| `dpb_parameters()`                       | 7.3.4             | `H266DpbParametersParser`                   |
+| `general_timing_hrd_parameters()`        | 7.3.5.1           | `H266GeneralTimingHrdParametersParser`      |
+| `ols_timing_hrd_parameters()`            | 7.3.5.2           | `H266OlsTimingHrdParametersParser`          |
+| `sublayer_hrd_parameters()`              | 7.3.5.3           | `H266SublayerHrdParametersParser`           |
+| `slice_header()`                         | 7.3.7             | `H266SliceHeaderParser`                     |
+| `pred_weight_table()`                    | 7.3.8             | `H266PredWeightTableParser`                 |
+| `ref_pic_lists()`                        | 7.3.9             | `H266RefPicListsParser`                     |
+| `ref_pic_list_struct()`                  | 7.3.10            | `H266RefPicListStructParser`                |
 
 The SEI payloads parsed are the ones h265nal parses, from Rec. ITU-T H.274:
 user data registered by ITU-T T.35 (8.3.1) and unregistered (8.4.1),
@@ -291,7 +304,8 @@ Where H.266 differs from H.265, so does the code:
 * The bitstream parser state also keeps the current picture header, and
   one APS map per APS type.
 * The slice layer and the slice header have their own parsers.
-* There is no configuration box (vvcC) parser.
+* The vvcC record parser (`H266ConfigurationBoxParser`) parses the box
+  payload, including the FullBox version and flags that hvcC does not have.
 
 The `rtc_common.h|cc` code contains an RBSP parser copied from an old
 version of webrtc.
@@ -305,8 +319,9 @@ version of webrtc.
   writes (GCI present, OPI, VPS, scaling lists, weighted prediction, the
   SPS range extension).
 * Test media: [media/README.md](media/README.md) describes the 27 tiny
-  streams (vvenc and uvg266 encodes, at most 15 KB each) and how
-  `media/Makefile` regenerates them.
+  streams (vvenc and uvg266 encodes, at most 15 KB each), the 2 vvcC box
+  payloads ffmpeg writes for 2 of them, and how `media/Makefile`
+  regenerates them.
 * Trace checker: `media/check_trace.py` compares every coded syntax element
   that `ffmpeg -c:v copy -bsf:v trace_headers` prints with the h266nal dump,
   in both directions. `make check` in `media/` runs it on every stream.
@@ -365,7 +380,6 @@ What the trace checker cannot compare:
 
 * The slice data is not parsed.
 * SEI payloads other than the ones listed above are kept raw.
-* No vvcC (VvcConfigurationBox) parser.
 * RTP: no DONL/DOND (`sprop-max-don-diff` greater than 0).
 
 

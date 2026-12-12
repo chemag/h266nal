@@ -43,6 +43,7 @@ GENERATED = \
     h266_aud_parser_fuzzer.cc \
     h266_sei_parser_fuzzer.cc \
     h266_nal_unit_parser_fuzzer.cc \
+    h266_configuration_box_parser_fuzzer.cc \
     h266_bitstream_parser_fuzzer.cc \
     h266_rtp_single_parser_fuzzer.cc \
     h266_rtp_ap_parser_fuzzer.cc \
@@ -138,6 +139,7 @@ FUZZERS = \
     h266_aud_parser_fuzzer \
     h266_sei_parser_fuzzer \
     h266_nal_unit_parser_fuzzer \
+    h266_configuration_box_parser_fuzzer \
     h266_bitstream_parser_fuzzer \
     h266_rtp_single_parser_fuzzer \
     h266_rtp_ap_parser_fuzzer \
