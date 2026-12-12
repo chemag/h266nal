@@ -30,6 +30,7 @@ add_library(h266nal
     h266_sps_range_extension_parser.cc
     h266_sps_parser.cc
     h266_pps_parser.cc
+    h266_alf_data_parser.cc
 )
 
 target_include_directories(h266nal PUBLIC ../include)
