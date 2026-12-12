@@ -41,6 +41,7 @@ add_library(h266nal
     h266_slice_header_parser.cc
     h266_slice_layer_parser.cc
     h266_aud_parser.cc
+    h266_sei_parser.cc
 )
 
 target_include_directories(h266nal PUBLIC ../include)
