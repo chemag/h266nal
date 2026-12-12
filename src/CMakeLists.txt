@@ -23,6 +23,7 @@ add_library(h266nal
     h266_ols_timing_hrd_parameters_parser.cc
     h266_dci_parser.cc
     h266_opi_parser.cc
+    h266_vps_parser.cc
 )
 
 target_include_directories(h266nal PUBLIC ../include)
