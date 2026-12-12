@@ -24,6 +24,7 @@ add_library(h266nal
     h266_dci_parser.cc
     h266_opi_parser.cc
     h266_vps_parser.cc
+    h266_ref_pic_list_struct_parser.cc
 )
 
 target_include_directories(h266nal PUBLIC ../include)
