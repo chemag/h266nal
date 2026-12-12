@@ -54,7 +54,8 @@ it reaches, and the features no available encoder can produce.
 | `vvc.eos.vvenc.266`       | vvenc, hand | two coded video sequences with EOS and EOB NAL units                      |
 
 Each `.266.bsf` file is the `ffmpeg -bsf:v trace_headers` dump of the
-matching stream, used as the reference when writing the unit tests. The
+matching stream, used as the reference when writing the unit tests, and by
+the field-by-field trace checker (`check_trace.py`, see below). The
 trace does not cover everything: ffmpeg does not trace EOS, EOB, or FD NAL
 units, nor the payload of buffering period and picture timing SEIs (see the
 end of FEATURES.txt).
@@ -127,6 +128,10 @@ how the unit tests of the sub-structures (e.g. `profile_tier_level()` or
 * `./nal_utils.py carray vvc.intra.vvenc.266 0 --no-header`
 * `./nal_utils.py bits vvc.intra.vvenc.266 0 32 72`
 
+`check_trace.py` compares, NAL unit by NAL unit, every coded syntax element
+in the ffmpeg trace of a stream with the value that h266nal dumps, in both
+directions (missing, different, and extra fields).
+
 
 # 4. Regenerating and checking
 
@@ -134,5 +139,7 @@ how the unit tests of the sub-structures (e.g. `profile_tier_level()` or
   seconds on the desktop).
 * `make verify` decodes every stream with vvdec (`VVDEC`) and ffmpeg, and
   checks the 30 KB size limit.
+* `make check` runs `./check_trace.py --h266nal $(H266NAL)` on every stream
+  (`H266NAL` defaults to `../build/tools/h266nal`).
 * `make clean` removes the streams and traces. Scratch YUV files are deleted
   by each recipe.

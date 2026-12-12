@@ -62,7 +62,7 @@ BSF = $(STREAMS:=.bsf)
 
 all: $(STREAMS) $(BSF)
 
-.PHONY: all verify clean
+.PHONY: all check verify clean
 
 
 # random access (GOP 32), 8-bit: IDR_W_RADL, RADL, STSA, TRAIL, 6 temporal
@@ -294,6 +294,12 @@ verify: $(STREAMS)
 	  printf '%-28s %6d bytes  vvdec_rc=%d ffmpeg_errors=%d  %s\n' \
 	      $$f $$sz $$vd $$ff $$st; \
 	done
+
+# cross-check the h266nal dump of every stream against its trace
+H266NAL ?= ../build/tools/h266nal
+
+check: $(BSF)
+	./check_trace.py --h266nal $(H266NAL) $(STREAMS)
 
 clean:
 	\rm -f $(STREAMS) $(BSF)
