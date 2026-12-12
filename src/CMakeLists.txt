@@ -47,6 +47,12 @@ add_library(h266nal
     h266_bitstream_parser.cc
 )
 
+if(NOT H266NAL_SMALL_FOOTPRINT)
+  target_sources(h266nal PRIVATE
+      h266_rtp_single_parser.cc
+  )
+endif()
+
 target_include_directories(h266nal PUBLIC ../include)
 if (WIN32)
   target_link_libraries(h266nal PUBLIC wsock32 ws2_32)
