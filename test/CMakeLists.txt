@@ -23,3 +23,4 @@ endfunction()
 
 add_h266nal_test(h266_common_unittest)
 add_h266nal_test(h266_nal_unit_header_parser_unittest)
+add_h266nal_test(h266_general_constraints_info_parser_unittest)
