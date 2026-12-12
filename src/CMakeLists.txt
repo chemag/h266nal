@@ -1,0 +1,28 @@
+option(H266NAL_SMALL_FOOTPRINT "small footprint build" OFF)
+
+if(H266NAL_SMALL_FOOTPRINT)
+  message(STATUS "src: small footprint selected")
+  add_compile_definitions(SMALL_FOOTPRINT)
+else()
+  message(STATUS "src: normal footprint selected")
+  add_compile_definitions(FDUMP_DEFINE)
+  add_compile_definitions(RTP_DEFINE)
+  add_compile_definitions(FPRINT_ERRORS)
+endif()
+
+add_library(h266nal
+    rtc_common.cc
+    h266_common.cc
+    h266_utils.cc
+)
+
+target_include_directories(h266nal PUBLIC ../include)
+if (WIN32)
+  target_link_libraries(h266nal PUBLIC wsock32 ws2_32)
+endif()
+
+# https://cmake.org/cmake/help/latest/guide/tutorial/index.html#adding-a-version-number-and-configured-header-file
+configure_file(config.h.in config.h)
+
+# this allows the 'config.h' file to be used throughout the program
+target_include_directories(h266nal PUBLIC "${CMAKE_CURRENT_BINARY_DIR}")
