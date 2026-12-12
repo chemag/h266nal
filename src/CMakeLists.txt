@@ -38,6 +38,7 @@ add_library(h266nal
     h266_pred_weight_table_parser.cc
     h266_ref_pic_lists_parser.cc
     h266_picture_header_parser.cc
+    h266_slice_header_parser.cc
 )
 
 target_include_directories(h266nal PUBLIC ../include)
