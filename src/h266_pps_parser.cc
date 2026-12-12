@@ -254,7 +254,7 @@ std::shared_ptr<H266PpsParser::PpsState> H266PpsParser::ParsePps(
 
     // Equations 35, 39, and 40 (with pps_log2_ctu_size_minus5, which is equal
     // to sps_log2_ctu_size_minus5)
-    pps->CtbSizeY = 1 << (pps->pps_log2_ctu_size_minus5 + 5);
+    pps->CtbSizeY = 1U << (pps->pps_log2_ctu_size_minus5 + 5);
     pps->PicWidthInCtbsY =
         (pps->pps_pic_width_in_luma_samples + pps->CtbSizeY - 1) /
         pps->CtbSizeY;
@@ -561,8 +561,10 @@ std::shared_ptr<H266PpsParser::PpsState> H266PpsParser::ParsePps(
           } else {
             next_tile_idx += pps->SliceWidthInTiles[i];
             if (next_tile_idx % pps->NumTileColumns == 0) {
+              // in int64_t: a 0 slice height must not wrap in uint32_t
               next_tile_idx +=
-                  (pps->SliceHeightInTiles[i] - 1) * pps->NumTileColumns;
+                  (static_cast<int64_t>(pps->SliceHeightInTiles[i]) - 1) *
+                  static_cast<int64_t>(pps->NumTileColumns);
             }
           }
           if (next_tile_idx < 0 || next_tile_idx >= pps->NumTilesInPic) {

@@ -195,21 +195,21 @@ H266SeiUserDataUnregisteredParser::parse_payload(BitBuffer* bit_buffer,
   if (!bit_buffer->ReadBits(32, bits_tmp)) {
     return nullptr;
   }
-  payload_state->uuid_iso_iec_11578_1 |= (uint64_t)bits_tmp << 32;
+  payload_state->uuid_iso_iec_11578_1 |= static_cast<uint64_t>(bits_tmp) << 32U;
   if (!bit_buffer->ReadBits(32, bits_tmp)) {
     return nullptr;
   }
-  payload_state->uuid_iso_iec_11578_1 |= (uint64_t)bits_tmp << 0;
+  payload_state->uuid_iso_iec_11578_1 |= static_cast<uint64_t>(bits_tmp);
 
   payload_state->uuid_iso_iec_11578_2 = 0;
   if (!bit_buffer->ReadBits(32, bits_tmp)) {
     return nullptr;
   }
-  payload_state->uuid_iso_iec_11578_2 |= (uint64_t)bits_tmp << 32;
+  payload_state->uuid_iso_iec_11578_2 |= static_cast<uint64_t>(bits_tmp) << 32U;
   if (!bit_buffer->ReadBits(32, bits_tmp)) {
     return nullptr;
   }
-  payload_state->uuid_iso_iec_11578_2 |= (uint64_t)bits_tmp << 0;
+  payload_state->uuid_iso_iec_11578_2 |= static_cast<uint64_t>(bits_tmp);
 
   remaining_payload_size -= 16;
 
@@ -679,9 +679,9 @@ void H266SeiUserDataUnregisteredParser::H266SeiUserDataUnregisteredState::fdump(
   fprintf(outfp,
           "uuid_iso_iec_11578: %08" PRIx64 "-%04" PRIx64 "-%04" PRIx64
           "-%04" PRIx64 "-%012" PRIx64,
-          uuid_iso_iec_11578_1 >> 32, (uuid_iso_iec_11578_1 >> 16) & 0xffff,
-          (uuid_iso_iec_11578_1 >> 0) & 0xffff, uuid_iso_iec_11578_2 >> 48,
-          uuid_iso_iec_11578_2 & 0x0000ffffffffffff);
+          uuid_iso_iec_11578_1 >> 32U, (uuid_iso_iec_11578_1 >> 16U) & 0xffffU,
+          uuid_iso_iec_11578_1 & 0xffffU, uuid_iso_iec_11578_2 >> 48U,
+          uuid_iso_iec_11578_2 & 0x0000ffffffffffffU);
 
   fdump_indent_level(outfp, indent_level);
   fprintf(outfp, "payload_size: %zu", payload.size());

@@ -90,7 +90,7 @@ std::shared_ptr<H266SpsParser::SpsState> H266SpsParser::ParseSps(
 
   // Equations 35 and 36
   sps->CtbLog2SizeY = sps->sps_log2_ctu_size_minus5 + 5;
-  sps->CtbSizeY = 1 << sps->CtbLog2SizeY;
+  sps->CtbSizeY = 1U << sps->CtbLog2SizeY;
 
   // sps_ptl_dpb_hrd_params_present_flag  u(1)
   if (!bit_buffer->ReadBits(1, sps->sps_ptl_dpb_hrd_params_present_flag)) {
@@ -522,7 +522,7 @@ std::shared_ptr<H266SpsParser::SpsState> H266SpsParser::ParseSps(
 
   // Equations 43 and 44
   sps->MinCbLog2SizeY = sps->sps_log2_min_luma_coding_block_size_minus2 + 2;
-  sps->MinCbSizeY = 1 << sps->MinCbLog2SizeY;
+  sps->MinCbSizeY = 1U << sps->MinCbLog2SizeY;
 
   // sps_partition_constraints_override_enabled_flag  u(1)
   if (!bit_buffer->ReadBits(
