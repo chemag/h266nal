@@ -2,20 +2,23 @@
 # pick up .clang-tidy (clangd, and so on), so that the two agree on what
 # counts as a finding.
 #
-# Check groups were chosen by counting what each costs on this tree:
+# Check groups were chosen by counting what each costs on this tree
+# (clang-tidy 23, the src/ files "make tidy" runs on, before the findings
+# were fixed):
 #
-#   clang-analyzer-*     0    the static analyzer is clean, keep it that way
-#   performance-*        3
-#   bugprone-*          34    7 once the two noisy checks below are off
-#   modernize-*        511    argues against the C++14 target
-#   readability-*      618
-#   misc-*             715
-#   cert-*             859
+#   clang-analyzer-*     1
+#   performance-*        2
+#   bugprone-*          68    37 once the two noisy checks below are off
+#   modernize-*        517    argues against the C++14 target
+#   readability-*     1375
+#   misc-*            1029
+#   cert-*            1310
 #
-# The last four are left off: several hundred findings cannot be triaged,
-# and drown the ones worth acting on. Of the ones kept, clang-analyzer-*
+# The last four are left off: hundreds of findings each cannot be triaged,
+# and drown the ones worth acting on. The ones kept are clean ("make tidy"
+# reports nothing), so a new finding stands out. Of those, clang-analyzer-*
 # is the path sensitive analyzer, which is the group most likely to catch
-# the memory errors the fuzzers keep finding in the parsers.
+# the memory errors the fuzzers find in the parsers.
 ---
 Checks: >
   -*,
