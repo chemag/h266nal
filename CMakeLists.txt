@@ -154,6 +154,7 @@ endif()
 
 # Recurse into source code subdirectories.
 add_subdirectory(src)
+add_subdirectory(tools)
 option(BUILD_H266_TESTS "Build h266 gtests" ON)
 if(BUILD_H266_TESTS)
   enable_testing()
@@ -165,6 +166,9 @@ include(GNUInstallDirs)
 install(TARGETS h266nal
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+)
+install(TARGETS h266nal-bin
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 install(DIRECTORY include/
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/h266nal
