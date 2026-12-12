@@ -14,6 +14,7 @@ add_library(h266nal
     rtc_common.cc
     h266_common.cc
     h266_utils.cc
+    h266_nal_unit_header_parser.cc
 )
 
 target_include_directories(h266nal PUBLIC ../include)

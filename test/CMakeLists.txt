@@ -22,3 +22,4 @@ function(add_h266nal_test TARGET)
 endfunction()
 
 add_h266nal_test(h266_common_unittest)
+add_h266nal_test(h266_nal_unit_header_parser_unittest)
