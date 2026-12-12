@@ -39,7 +39,7 @@ TEST_F(H266RtpParserTest, TestSampleSingle) {
                                      &bitstream_parser_state);
   // fuzzer::conv: end
 
-  EXPECT_TRUE(rtp != nullptr);
+  ASSERT_TRUE(rtp != nullptr);
 
   EXPECT_EQ(SPS_NUT, rtp->nal_unit_header->nal_unit_type);
   EXPECT_TRUE(rtp->rtp_single != nullptr);
@@ -67,11 +67,64 @@ TEST_F(H266RtpParserTest, TestSampleAp) {
                                      &bitstream_parser_state);
   // fuzzer::conv: end
 
-  EXPECT_TRUE(rtp != nullptr);
+  ASSERT_TRUE(rtp != nullptr);
 
   EXPECT_EQ(AP, rtp->nal_unit_header->nal_unit_type);
   ASSERT_TRUE(rtp->rtp_ap != nullptr);
   EXPECT_EQ(2, rtp->rtp_ap->nal_unit_payloads.size());
+}
+
+TEST_F(H266RtpParserTest, TestSampleApEscaped) {
+  // aggregation packet with the SPS and the PPS NAL units of
+  // media/vvc.ra.uvg266.266. The SPS has 3 emulation prevention bytes, and
+  // the 16-bit NALU sizes count them, so the packet must not be unescaped
+  // as a whole before the aggregation units are split: that would read the
+  // second NALU size 3 bytes too late.
+  // fuzzer::conv: data
+  const uint8_t buffer[] = {
+      // clang-format off
+      // payload header (type 28: AP)
+      0x00, 0xe1,
+      // NALU size: 37
+      0x00, 0x25,
+      // SPS
+      0x00, 0x79, 0x00, 0x2b, 0x02, 0x56, 0x00, 0x00,
+      0x03, 0x01, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03,
+      0x00, 0x58, 0x80, 0x91, 0x38, 0x80, 0x20, 0x46,
+      0xd8, 0x21, 0x36, 0x28, 0x85, 0x43, 0x04, 0x00,
+      0x68, 0x10, 0x40, 0x00, 0x10,
+      // NALU size: 12
+      0x00, 0x0c,
+      // PPS
+      0x00, 0x81, 0x00, 0x00, 0x2c, 0x40, 0x48, 0x89,
+      0x80, 0x58, 0x98, 0x80
+      // clang-format on
+  };
+  // fuzzer::conv: begin
+  H266BitstreamParserState bitstream_parser_state;
+  auto rtp = H266RtpParser::ParseRtp(buffer, arraysize(buffer),
+                                     &bitstream_parser_state);
+  // fuzzer::conv: end
+
+  ASSERT_TRUE(rtp != nullptr);
+
+  EXPECT_EQ(AP, rtp->nal_unit_header->nal_unit_type);
+  ASSERT_TRUE(rtp->rtp_ap != nullptr);
+  EXPECT_THAT(rtp->rtp_ap->nal_unit_sizes,
+              ::testing::ElementsAreArray({37, 12}));
+  ASSERT_EQ(2, rtp->rtp_ap->nal_unit_headers.size());
+  EXPECT_EQ(SPS_NUT, rtp->rtp_ap->nal_unit_headers[0]->nal_unit_type);
+  EXPECT_EQ(PPS_NUT, rtp->rtp_ap->nal_unit_headers[1]->nal_unit_type);
+  ASSERT_EQ(2, rtp->rtp_ap->nal_unit_payloads.size());
+  ASSERT_TRUE(rtp->rtp_ap->nal_unit_payloads[0]->sps != nullptr);
+  EXPECT_EQ(176, rtp->rtp_ap->nal_unit_payloads[0]
+                     ->sps->sps_pic_width_max_in_luma_samples);
+  EXPECT_EQ(1,
+            rtp->rtp_ap->nal_unit_payloads[0]->sps->sps_max_sublayers_minus1);
+  ASSERT_TRUE(rtp->rtp_ap->nal_unit_payloads[1]->pps != nullptr);
+  EXPECT_EQ(
+      144,
+      rtp->rtp_ap->nal_unit_payloads[1]->pps->pps_pic_height_in_luma_samples);
 }
 
 TEST_F(H266RtpParserTest, TestSampleFu) {
@@ -116,7 +169,7 @@ TEST_F(H266RtpParserTest, TestSampleFu) {
                                      &bitstream_parser_state);
   // fuzzer::conv: end
 
-  EXPECT_TRUE(rtp != nullptr);
+  ASSERT_TRUE(rtp != nullptr);
 
   EXPECT_EQ(FU, rtp->nal_unit_header->nal_unit_type);
   ASSERT_TRUE(rtp->rtp_fu != nullptr);
