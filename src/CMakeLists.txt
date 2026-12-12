@@ -52,6 +52,7 @@ if(NOT H266NAL_SMALL_FOOTPRINT)
       h266_rtp_single_parser.cc
       h266_rtp_ap_parser.cc
       h266_rtp_fu_parser.cc
+      h266_rtp_parser.cc
   )
 endif()
 
