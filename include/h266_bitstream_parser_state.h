@@ -11,6 +11,7 @@
 #include <memory>
 
 #include "h266_aps_parser.h"
+#include "h266_picture_header_parser.h"
 #include "h266_pps_parser.h"
 #include "h266_sps_parser.h"
 #include "h266_vps_parser.h"
@@ -45,6 +46,11 @@ struct H266BitstreamParserState {
   std::map<uint32_t, std::shared_ptr<struct H266ApsParser::ApsState>> lmcs_aps;
   std::map<uint32_t, std::shared_ptr<struct H266ApsParser::ApsState>>
       scaling_aps;
+  // the picture header of the current picture (from the last PH NAL unit,
+  // or from the slice header when sh_picture_header_in_slice_header_flag
+  // is 1)
+  std::shared_ptr<struct H266PictureHeaderParser::PictureHeaderState>
+      picture_header;
 
   // some accessors
   std::shared_ptr<struct H266VpsParser::VpsState> GetVps(uint32_t vps_id) const;
