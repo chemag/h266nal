@@ -27,6 +27,11 @@ namespace h266nal {
 class H266SpsParser {
  public:
   // The parsed state of the seq_parameter_set_rbsp().
+  // The fields follow the syntax order of Section 7.3.2.4, as in every
+  // other parser state, so that the state, the parser, and the dump read
+  // like the standard. The order the analyzer suggests would save 48 bytes
+  // per SPS (there are at most 16): not worth losing that.
+  // NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding)
   struct SpsState {
     SpsState() = default;
     ~SpsState() = default;
