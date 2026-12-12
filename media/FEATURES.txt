@@ -1,0 +1,462 @@
+h266nal test media: verified features
+=====================================
+
+For each stream: size, a byte scan of its NAL unit types, and the values the
+ffmpeg trace (the .266.bsf file) shows for the syntax elements that prove the
+feature. Format: "element = distinct values (xN occurrences in the trace)".
+ffmpeg traces every parameter set twice (once in the Extradata section, once
+in the first packet), so SPS/PPS counts are doubled. Every stream decodes
+with vvdec 3.3.0-dev and ffmpeg (N-129364) without errors (make verify).
+
+vvc.420.8bit.vvenc.266 (1315 bytes): random access, 8-bit, temporal sublayers
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x14)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 0 (x2)
+  dpb_max_dec_pic_buffering_minus1[5] = 6 (x2)
+  sps_num_ref_pic_lists[0] = 37 (x2)
+  sps_num_ref_pic_lists[1] = 37 (x2)
+  sh_slice_type = 0 (x9)
+
+vvc.420.10bit.vvenc.266 (1344 bytes): random access, 10-bit, ALF APS
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 PREFIX_APS(17)x1 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x15)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  aps_params_type = 0 (x1)
+  alf_luma_filter_signal_flag = 1 (x1)
+  sh_alf_enabled_flag = 0,1 (x10)
+
+vvc.400.8bit.vvenc.266 (952 bytes): monochrome
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 PREFIX_APS(17)x1 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x15)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 0 (x2)
+  general_profile_idc = 1 (x2)
+  sps_bitdepth_minus8 = 0 (x2)
+
+vvc.420.8bit.uvg266.266 (2146 bytes): uvg266 default low-delay B
+  NAL units (byte scan): TRAIL(0)x9 IDR_N_LP(8)x1 SPS(15)x1 PPS(16)x1 PREFIX_SEI(23)x1 SUFFIX_SEI(24)x10 layers=0
+  nuh_temporal_id_plus1 = 1 (x25)
+  sps_max_sublayers_minus1 = 1 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 0 (x2)
+  sps_entropy_coding_sync_enabled_flag = 1 (x2)
+  last_payload_type_byte = 5,132 (x11)
+  dph_sei_hash_type = 2 (x10)
+  sh_slice_type = 0,1 (x9)
+
+vvc.400.8bit.uvg266.266 (1613 bytes): uvg266 monochrome
+  NAL units (byte scan): TRAIL(0)x9 IDR_N_LP(8)x1 SPS(15)x1 PPS(16)x1 PREFIX_SEI(23)x1 SUFFIX_SEI(24)x10 layers=0
+  nuh_temporal_id_plus1 = 1 (x25)
+  sps_max_sublayers_minus1 = 1 (x2)
+  sps_chroma_format_idc = 0 (x2)
+  sps_bitdepth_minus8 = 0 (x2)
+  last_payload_type_byte = 5,132 (x11)
+
+vvc.intra.vvenc.266 (2838 bytes): all intra
+  NAL units (byte scan): IDR_N_LP(8)x1 CRA(9)x2 SPS(15)x3 PPS(16)x3 PREFIX_APS(17)x1 layers=0
+  nuh_temporal_id_plus1 = 1 (x12)
+  sps_max_sublayers_minus1 = 0 (x4)
+  sps_chroma_format_idc = 1 (x4)
+  sps_bitdepth_minus8 = 2 (x4)
+  aps_params_type = 0 (x1)
+  ph_inter_slice_allowed_flag = 0 (x3)
+
+vvc.lowdelay.vvenc.266 (1299 bytes): low delay P/B, no reordering
+  NAL units (byte scan): TRAIL(0)x9 IDR_N_LP(8)x1 SPS(15)x1 PPS(16)x1 PREFIX_APS(17)x1 layers=0
+  nuh_temporal_id_plus1 = 1 (x15)
+  sps_max_sublayers_minus1 = 0 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  num_ref_entries = 1,2,3,4 (x50)
+  ph_inter_slice_allowed_flag = 0,1 (x10)
+  sh_slice_type = 0 (x9)
+
+vvc.ra.uvg266.266 (3437 bytes): uvg266 open GOP random access
+  NAL units (byte scan): TRAIL(0)x1 RASL(3)x7 IDR_N_LP(8)x1 CRA(9)x1 SPS(15)x1 PPS(16)x1 PREFIX_SEI(23)x1 SUFFIX_SEI(24)x10 layers=0
+  nuh_temporal_id_plus1 = 1 (x25)
+  sps_max_sublayers_minus1 = 1 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 0 (x2)
+  sh_slice_type = 0,1,2 (x9)
+
+vvc.tiles.vvenc.266 (1943 bytes): 15 tiles, one rectangular slice
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 PREFIX_APS(17)x1 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x15)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_log2_ctu_size_minus5 = 0 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  pps_no_pic_partition_flag = 0 (x2)
+  pps_num_exp_tile_columns_minus1 = 1 (x2)
+  pps_num_exp_tile_rows_minus1 = 0 (x2)
+  pps_tile_column_width_minus1[0] = 1 (x2)
+  pps_tile_column_width_minus1[1] = 0 (x2)
+  pps_tile_row_height_minus1[0] = 1 (x2)
+  pps_loop_filter_across_tiles_enabled_flag = 1 (x2)
+  pps_rect_slice_flag = 1 (x2)
+  pps_single_slice_per_subpic_flag = 0 (x2)
+  pps_num_slices_in_pic_minus1 = 0 (x2)
+  pps_rpl_info_in_ph_flag = 0 (x2)
+  pps_sao_info_in_ph_flag = 0 (x2)
+  pps_alf_info_in_ph_flag = 0 (x2)
+  pps_qp_delta_info_in_ph_flag = 0 (x2)
+  sh_entry_offset_len_minus1 = 1,2,3,7 (x10)
+
+vvc.tiles.uvg266.266 (1513 bytes): uvg266 3x2 tiles
+  NAL units (byte scan): TRAIL(0)x3 IDR_N_LP(8)x1 SPS(15)x1 PPS(16)x1 PREFIX_SEI(23)x1 SUFFIX_SEI(24)x4 layers=0
+  nuh_temporal_id_plus1 = 1 (x13)
+  sps_max_sublayers_minus1 = 1 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 0 (x2)
+  pps_no_pic_partition_flag = 0 (x2)
+  pps_num_exp_tile_columns_minus1 = 2 (x2)
+  pps_num_exp_tile_rows_minus1 = 1 (x2)
+  pps_tile_column_width_minus1[0] = 0 (x2)
+  pps_tile_column_width_minus1[1] = 0 (x2)
+  pps_tile_column_width_minus1[2] = 0 (x2)
+  pps_tile_row_height_minus1[0] = 0 (x2)
+  pps_tile_row_height_minus1[1] = 0 (x2)
+  pps_rect_slice_flag = 1 (x2)
+  pps_single_slice_per_subpic_flag = 1 (x2)
+  sh_entry_offset_len_minus1 = 1,2,8 (x4)
+
+vvc.wpp.vvenc.266 (1420 bytes): entropy coding sync
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x14)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_log2_ctu_size_minus5 = 0 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  sps_entropy_coding_sync_enabled_flag = 1 (x2)
+  sps_entry_point_offsets_present_flag = 1 (x2)
+  sh_entry_offset_len_minus1 = 1,2,4,8 (x10)
+
+vvc.alf.ccalf.vvenc.266 (14538 bytes): ALF + CC-ALF
+  NAL units (byte scan): IDR_N_LP(8)x1 CRA(9)x2 SPS(15)x3 PPS(16)x3 PREFIX_APS(17)x3 layers=0
+  nuh_temporal_id_plus1 = 1 (x14)
+  sps_max_sublayers_minus1 = 0 (x4)
+  sps_chroma_format_idc = 1 (x4)
+  sps_bitdepth_minus8 = 2 (x4)
+  sps_alf_enabled_flag = 1 (x4)
+  sps_ccalf_enabled_flag = 1 (x4)
+  aps_params_type = 0 (x3)
+  alf_luma_filter_signal_flag = 1 (x3)
+  alf_chroma_filter_signal_flag = 1 (x3)
+  alf_cc_cb_filter_signal_flag = 0 (x3)
+  alf_cc_cr_filter_signal_flag = 0,1 (x3)
+  sh_alf_cc_cr_enabled_flag = 0,1 (x3)
+  alf_cc_cr_filters_signalled_minus1 = 2 (x1)
+  sh_alf_cc_cr_aps_id = 7 (x1)
+
+vvc.lmcs.vvenc.266 (1773 bytes): LMCS (vvenc 1.6)
+  NAL units (byte scan): STSA(1)x9 IDR_N_LP(8)x1 SPS(15)x1 PPS(16)x1 PREFIX_APS(17)x1 layers=0
+  nuh_temporal_id_plus1 = 1,3,4,5,6 (x15)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  sps_lmcs_enabled_flag = 1 (x2)
+  aps_params_type = 1 (x1)
+  lmcs_min_bin_idx = 1 (x1)
+  lmcs_delta_max_bin_idx = 1 (x1)
+  lmcs_delta_cw_prec_minus1 = 3 (x1)
+  lmcs_delta_abs_crs = 6 (x1)
+  ph_lmcs_enabled_flag = 0,1 (x10)
+  ph_lmcs_aps_id = 0 (x1)
+  ph_chroma_residual_scale_flag = 1 (x1)
+
+vvc.lmcs.uvg266.266 (2210 bytes): LMCS (uvg266)
+  NAL units (byte scan): TRAIL(0)x9 IDR_N_LP(8)x1 SPS(15)x1 PPS(16)x1 PREFIX_APS(17)x1 PREFIX_SEI(23)x1 SUFFIX_SEI(24)x10 layers=0
+  nuh_temporal_id_plus1 = 1 (x26)
+  sps_max_sublayers_minus1 = 1 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 0 (x2)
+  sps_lmcs_enabled_flag = 1 (x2)
+  aps_params_type = 1 (x1)
+  lmcs_min_bin_idx = 1 (x1)
+  lmcs_delta_max_bin_idx = 1 (x1)
+  ph_lmcs_enabled_flag = 0,1 (x10)
+  ph_chroma_residual_scale_flag = 1 (x1)
+
+vvc.hdr10.vvenc.266 (2199 bytes): HDR10 VUI and SEI
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 PREFIX_SEI(23)x20 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x34)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  sps_vui_parameters_present_flag = 1 (x2)
+  vui_colour_description_present_flag = 1 (x2)
+  vui_colour_primaries = 9 (x2)
+  vui_transfer_characteristics = 16 (x2)
+  vui_matrix_coeffs = 9 (x2)
+  vui_full_range_flag = 0 (x2)
+  vui_chroma_loc_info_present_flag = 1 (x2)
+  vui_chroma_sample_loc_type_frame = 2 (x2)
+  pps_cu_qp_delta_enabled_flag = 1 (x2)
+  last_payload_type_byte = 137,144 (x20)
+  display_primaries_x[0] = 13250 (x10)
+  display_primaries_x[1] = 7500 (x10)
+  display_primaries_x[2] = 34000 (x10)
+  white_point_x = 15635 (x10)
+  max_display_mastering_luminance = 10000000 (x10)
+  min_display_mastering_luminance = 1 (x10)
+  max_content_light_level = 1000 (x10)
+  max_pic_average_light_level = 400 (x10)
+
+vvc.hlg.vvenc.266 (1498 bytes): HLG
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 PREFIX_SEI(23)x10 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x24)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  vui_colour_primaries = 9 (x2)
+  vui_transfer_characteristics = 14 (x2)
+  vui_matrix_coeffs = 9 (x2)
+  last_payload_type_byte = 147 (x10)
+  preferred_transfer_characteristics = 18 (x10)
+
+vvc.bt709.vvenc.266 (1898 bytes): BT.709 VUI, MD5 hash
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 SUFFIX_SEI(24)x10 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x24)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  vui_colour_primaries = 1 (x2)
+  vui_transfer_characteristics = 1 (x2)
+  vui_matrix_coeffs = 1 (x2)
+  vui_full_range_flag = 0 (x2)
+  last_payload_type_byte = 132 (x10)
+  dph_sei_hash_type = 0 (x10)
+  dph_sei_single_component_flag = 0 (x10)
+
+vvc.aud.vvenc.266 (1532 bytes): AUD, CRC hash
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 AUD(20)x10 SUFFIX_SEI(24)x10 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x34)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  aud_irap_or_gdr_flag = 0,1 (x10)
+  aud_pic_type = 0,2 (x10)
+  last_payload_type_byte = 132 (x10)
+  dph_sei_hash_type = 1 (x10)
+
+vvc.hrd.vvenc.266 (1862 bytes): HRD
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 PREFIX_APS(17)x1 PREFIX_SEI(23)x11 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x26)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  sps_timing_hrd_params_present_flag = 1 (x2)
+  num_units_in_tick = 1 (x2)
+  time_scale = 30 (x2)
+  general_nal_hrd_params_present_flag = 1 (x2)
+  general_vcl_hrd_params_present_flag = 1 (x2)
+  general_du_hrd_params_present_flag = 0 (x2)
+  hrd_cpb_cnt_minus1 = 0 (x2)
+  fixed_pic_rate_general_flag[5] = 1 (x2)
+  bit_rate_value_minus1[5][0] = 1561 (x4)
+  cpb_size_value_minus1[5][0] = 46874 (x4)
+  last_payload_type_byte = 0,1 (x11)
+
+vvc.rpr.vvenc.266 (1874 bytes): RPR, resolution change
+  NAL units (byte scan): STSA(1)x7 RADL(2)x7 IDR_W_RADL(7)x1 IDR_N_LP(8)x1 SPS(15)x2 PPS(16)x2 PREFIX_APS(17)x1 layers=0
+  nuh_temporal_id_plus1 = 1,3,4,5 (x23)
+  sps_max_sublayers_minus1 = 4 (x3)
+  sps_chroma_format_idc = 1 (x3)
+  sps_ref_pic_resampling_enabled_flag = 1 (x3)
+  sps_res_change_in_clvs_allowed_flag = 1 (x3)
+  sps_pic_width_max_in_luma_samples = 176 (x3)
+  sps_pic_height_max_in_luma_samples = 144 (x3)
+  sps_bitdepth_minus8 = 2 (x3)
+  pps_pic_width_in_luma_samples = 88,176 (x3)
+  pps_pic_height_in_luma_samples = 72,144 (x3)
+  pps_conformance_window_flag = 0 (x3)
+  pps_scaling_window_explicit_signalling_flag = 0 (x3)
+
+vvc.idr.dci.vvenc.266 (1423 bytes): DCI, IDR with RPL
+  NAL units (byte scan): STSA(1)x9 IDR_N_LP(8)x1 DCI(13)x1 SPS(15)x1 PPS(16)x1 PREFIX_APS(17)x1 layers=0
+  nuh_temporal_id_plus1 = 1,3,4,5,6 (x16)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  sps_idr_rpl_present_flag = 1 (x2)
+  num_ref_entries = 1,2,3,4,5 (x166)
+  dci_reserved_zero_4bits = 0 (x1)
+  dci_num_ptls_minus1 = 0 (x1)
+  dci_extension_flag = 0 (x1)
+
+vvc.fgc.vvenc.266 (1621 bytes): film grain SEI
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 PREFIX_SEI(23)x10 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x24)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  last_payload_type_byte = 19 (x10)
+  fg_characteristics_cancel_flag = 0 (x10)
+  fg_model_id = 0 (x10)
+  fg_separate_colour_description_present_flag = 0 (x10)
+  fg_blending_mode_id = 0 (x10)
+  fg_log2_scale_factor = 2 (x10)
+  fg_comp_model_present_flag[0] = 1 (x10)
+  fg_comp_model_present_flag[1] = 1 (x10)
+  fg_comp_model_present_flag[2] = 1 (x10)
+  fg_num_intensity_intervals_minus1[0] = 0 (x10)
+  fg_num_model_values_minus1[0] = 2 (x10)
+  fg_num_intensity_intervals_minus1[1] = 0 (x10)
+  fg_num_model_values_minus1[1] = 2 (x10)
+  fg_num_intensity_intervals_minus1[2] = 0 (x10)
+  fg_num_model_values_minus1[2] = 2 (x10)
+  fg_characteristics_persistence_flag = 1 (x10)
+
+vvc.tools.vvenc.266 (1295 bytes): coding tool flags
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x14)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  sps_mts_enabled_flag = 1 (x2)
+  sps_explicit_mts_intra_enabled_flag = 1 (x2)
+  sps_explicit_mts_inter_enabled_flag = 0 (x2)
+  sps_lfnst_enabled_flag = 1 (x2)
+  sps_joint_cbcr_enabled_flag = 1 (x2)
+  sps_sbt_enabled_flag = 1 (x2)
+  sps_isp_enabled_flag = 1 (x2)
+  sps_mrl_enabled_flag = 0 (x2)
+  sps_mip_enabled_flag = 0 (x2)
+  sps_dep_quant_enabled_flag = 0 (x2)
+  sps_sign_data_hiding_enabled_flag = 1 (x2)
+  sh_sign_data_hiding_used_flag = 1 (x10)
+
+vvc.scc.vvenc.266 (1325 bytes): screen content tools
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x14)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  sps_transform_skip_enabled_flag = 1 (x2)
+  sps_log2_transform_skip_max_size_minus2 = 1 (x2)
+  sps_bdpcm_enabled_flag = 1 (x2)
+  sps_palette_enabled_flag = 0 (x2)
+  sps_min_qp_prime_ts = 2 (x2)
+  sps_ibc_enabled_flag = 1 (x2)
+  sps_six_minus_max_num_ibc_merge_cand = 0 (x2)
+
+vvc.qp.vvenc.266 (1769 bytes): QP syntax
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 PREFIX_APS(17)x1 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x15)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  sps_joint_cbcr_enabled_flag = 0 (x2)
+  sps_same_qp_table_for_chroma_flag = 0 (x2)
+  sps_qp_table_start_minus26[0] = -9 (x2)
+  sps_num_points_in_qp_table_minus1[0] = 2 (x2)
+  sps_qp_table_start_minus26[1] = -9 (x2)
+  sps_num_points_in_qp_table_minus1[1] = 2 (x2)
+  pps_cu_qp_delta_enabled_flag = 1 (x2)
+  pps_cb_qp_offset = 2 (x2)
+  pps_cr_qp_offset = -2 (x2)
+  pps_slice_chroma_qp_offsets_present_flag = 1 (x2)
+  pps_cu_chroma_qp_offset_list_enabled_flag = 1 (x2)
+  pps_chroma_qp_offset_list_len_minus1 = 0 (x2)
+  pps_cb_qp_offset_list[0] = 6 (x2)
+  ph_cu_qp_delta_subdiv_intra_slice = 2 (x1)
+  ph_cu_chroma_qp_offset_subdiv_intra_slice = 2 (x1)
+  sh_cb_qp_offset = 1,2,3 (x10)
+  sh_cr_qp_offset = 2,3 (x10)
+  sh_cu_chroma_qp_offset_enabled_flag = 1 (x10)
+
+vvc.deblock.vvenc.266 (1332 bytes): deblocking control
+  NAL units (byte scan): STSA(1)x2 RADL(2)x7 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 PREFIX_APS(17)x1 layers=0
+  nuh_temporal_id_plus1 = 1,4,5,6 (x15)
+  sps_max_sublayers_minus1 = 5 (x2)
+  sps_chroma_format_idc = 1 (x2)
+  sps_bitdepth_minus8 = 2 (x2)
+  pps_chroma_tool_offsets_present_flag = 1 (x2)
+  pps_deblocking_filter_control_present_flag = 1 (x2)
+  pps_deblocking_filter_override_enabled_flag = 1 (x2)
+  pps_deblocking_filter_disabled_flag = 0 (x2)
+  pps_luma_beta_offset_div2 = 2 (x2)
+  pps_luma_tc_offset_div2 = -2 (x2)
+  pps_cb_beta_offset_div2 = 1 (x2)
+  pps_cb_tc_offset_div2 = 0 (x2)
+  sh_deblocking_params_present_flag = 0 (x10)
+
+vvc.eos.vvenc.266 (2334 bytes): EOS and EOB NAL units
+  NAL units (byte scan): STSA(1)x2 RADL(2)x2 IDR_W_RADL(7)x2 SPS(15)x2 PPS(16)x2 EOS(21)x1 EOB(22)x1 layers=0
+  nuh_temporal_id_plus1 = 1,6 (x12)
+  sps_max_sublayers_minus1 = 5 (x3)
+  sps_chroma_format_idc = 1 (x3)
+  sps_bitdepth_minus8 = 2 (x3)
+  ph_pic_order_cnt_lsb = 0,1,2 (x6)
+
+Features NOT reached by any available encoder
+=============================================
+
+vvenc 1.15.0-dev / 1.6.0 and uvg266 0.2.3 (all read-only checkouts); the
+reason is from their source (writer code) or their parameter checks.
+
+* 4:2:2 and 4:4:4: vvenc rejects them ("Intern chroma format must be either
+  400, 420"); uvg266 only takes P420/P400 input.
+* 12-bit and higher bit depths, sps_range_extension (extended precision,
+  RRC/TSRC rice, persistent rice adaptation, reverse last sig coeff): vvenc
+  is Main 10 only; the uvg266 build is 8-bit.
+* Subpictures (sps_subpic_info_present_flag): vvenc never sets it
+  (TreatAsSubPic only constrains the coding); uvg266 writes 0.
+* Multiple slices per picture (raster or rectangular), pps_tile_idx_delta:
+  vvenc always codes one slice (m_numSlicesInPic is fixed to 1, no option);
+  uvg266 --slices tiles|wpp produces streams vvdec and ffmpeg reject.
+* Picture header in a separate PH NAL unit (sh_picture_header_in_slice_
+  header_flag = 0), pps_*_info_in_ph_flag = 1: both encoders always put the
+  picture header in the slice header.
+* Explicit scaling lists (sps_explicit_scaling_list_enabled_flag, APS type
+  2): vvenc has no scaling list support; uvg266 hardcodes the flag to 0 (its
+  --scaling-list default only turns on the default lists, and the custom
+  file parser is commented out).
+* GDR (sps_gdr_enabled_flag, ph_gdr_pic_flag = 1): neither writer sets them.
+* Weighted prediction (pred_weight_table): neither writer sets
+  sps/pps_weighted_pred_flag.
+* Long-term reference pictures: neither writer sets
+  sps_long_term_ref_pics_flag.
+* Palette (sps_palette_enabled_flag = 1) and ACT (sps_act_enabled_flag,
+  only present for 4:4:4): neither encoder implements them (both writers
+  hardcode the flags to 0), and palette is in practice a 4:4:4 tool.
+* Virtual boundaries: not implemented in either encoder.
+* VPS, multi-layer (OLS, inter-layer prediction), OPI: both encoders are
+  single layer and write no VPS (sps_video_parameter_set_id = 0).
+* Mixed NAL unit types in a picture: needs subpictures.
+* Decoding unit information SEI (130), DU HRD parameters: vvenc accepts
+  --SEIDecodingUnitInfo but writes nothing (general_du_hrd_params_present_
+  flag stays 0).
+* Slice-level deblocking override (sh_deblocking_params_present_flag = 1):
+  vvenc enables the override in the PPS but never uses it.
+* CC-ALF Cb filters: only Cr filters were reached (vvc.alf.ccalf.vvenc.266).
+* Recovery point SEI: vvenc rejects -dr rpsei outside low delay, and with low
+  delay it requires decoding refresh type none.
+* RPR with inter prediction across a resolution change: the vvc.rpr stream
+  changes resolution at an IDR only.
+* uvg266 ALF (--alf full|no-cc) asserts (uvg_math_floor_log2 on a zero
+  coefficient), uvg266 VUI options are ignored (vui_parameters_present_flag
+  hardcoded 0), and uvg266 --lossless streams fail the vvdec hash check.
+
+All of the above are covered by the downloaded JVET conformance vectors (see
+../conformance/VECTORS.txt), except recovery point SEI and DUI SEI.
+
+ffmpeg trace coverage notes (affects what the .bsf files can show)
+==================================================================
+
+* NAL units not traced at all (cbs_h266 returns ENOSYS for them, so the trace
+  is silent): EOS (21), EOB (22), FD (25), and reserved/unspecified types.
+  vvc.eos.vvenc.266 has an EOS and an EOB that do not appear in its trace.
+* VCL NAL units: only the slice header is traced (the embedded picture header
+  when sh_picture_header_in_slice_header_flag = 1, ref_pic_lists(),
+  pred_weight_table(), entry points, byte_alignment()); slice data is not.
+* SEI payloads parsed for H.266: 3 (filler), 4 (T.35), 5 (user data
+  unregistered), 19 (film grain), 45 (frame packing), 47 (display
+  orientation), 132 (decoded picture hash), 137 (MDCV), 144 (CLL), 147
+  (ATC), 148 (ambient viewing), 168 (frame-field info). Any other payload
+  (buffering period 0, picture timing 1, DUI 130, scalable nesting 133,
+  SLI 203, ...) is dumped as payload_byte[i].
