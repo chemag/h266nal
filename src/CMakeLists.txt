@@ -34,6 +34,7 @@ add_library(h266nal
     h266_lmcs_data_parser.cc
     h266_scaling_list_data_parser.cc
     h266_aps_parser.cc
+    h266_bitstream_parser_state.cc
 )
 
 target_include_directories(h266nal PUBLIC ../include)
