@@ -161,6 +161,10 @@ if(BUILD_H266_TESTS)
   add_subdirectory(test)
 endif()
 
+if(BUILD_CLANG_FUZZER)
+  add_subdirectory(fuzz)
+endif()
+
 # install targets
 include(GNUInstallDirs)
 install(TARGETS h266nal
