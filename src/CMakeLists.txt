@@ -16,6 +16,7 @@ add_library(h266nal
     h266_utils.cc
     h266_nal_unit_header_parser.cc
     h266_general_constraints_info_parser.cc
+    h266_profile_tier_level_parser.cc
 )
 
 target_include_directories(h266nal PUBLIC ../include)
