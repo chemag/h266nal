@@ -75,6 +75,16 @@ replaced by the fuzzer input as well.
 
 # Operation
 
+(0) Get the fuzz/corpus submodule, which holds the 
+[h266nal-fuzzcorpus](https://github.com/chemag/h266nal-fuzzcorpus) repo (the
+seeds plus the coverage the fuzzing campaigns found). The submodule is not
+checked out by default. You need to explicitly request it:
+
+```
+$ cd h266nal
+$ git submodule update --init --checkout --depth 1 -- fuzz/corpus
+```
+
 (1) In order to re-generate the fuzzers and their seed corpus, run make:
 
 ```

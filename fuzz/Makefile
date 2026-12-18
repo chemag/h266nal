@@ -71,7 +71,7 @@ replay:
 
 .PHONY: clean
 clean:
-	\rm -rf $(GENERATED) $(GENERATED:%.cc=corpus/%)
+	\rm -rf $(GENERATED)
 
 
 RUNS ?= 1000000
