@@ -299,6 +299,30 @@ std::shared_ptr<H266SpsParser::SpsState> H266SpsParser::ParseSps(
           sps->sps_subpic_ctu_top_left_y.push_back(bits_tmp);
           sps->SubpicCtuTopLeftY[i] = sps->sps_subpic_ctu_top_left_y.back();
         }
+
+        // Section 7.4.3.4: "The value of ( sps_subpic_ctu_top_left_x[ i ] *
+        // CtbSizeY ) shall be less than ( sps_pic_width_max_in_luma_samples -
+        // sps_conf_win_right_offset * SubWidthC )" (and the same for y): the
+        // top-left CTU is inside the picture. The inferred width and height
+        // below rely on it.
+        if (sps->SubpicCtuTopLeftX[i] >= tmpWidthVal) {
+#ifdef FPRINT_ERRORS
+          fprintf(stderr,
+                  "invalid sps_subpic_ctu_top_left_x[%" PRIu32 "]: %" PRIu32
+                  " not in range [0, %" PRIu32 "]\n",
+                  i, sps->SubpicCtuTopLeftX[i], tmpWidthVal - 1);
+#endif  // FPRINT_ERRORS
+          return nullptr;
+        }
+        if (sps->SubpicCtuTopLeftY[i] >= tmpHeightVal) {
+#ifdef FPRINT_ERRORS
+          fprintf(stderr,
+                  "invalid sps_subpic_ctu_top_left_y[%" PRIu32 "]: %" PRIu32
+                  " not in range [0, %" PRIu32 "]\n",
+                  i, sps->SubpicCtuTopLeftY[i], tmpHeightVal - 1);
+#endif  // FPRINT_ERRORS
+          return nullptr;
+        }
         if (i < sps->sps_num_subpics_minus1 &&
             sps->sps_pic_width_max_in_luma_samples > sps->CtbSizeY) {
           // sps_subpic_width_minus1  u(ceil_log2(tmpWidthVal))
@@ -336,6 +360,29 @@ std::shared_ptr<H266SpsParser::SpsState> H266SpsParser::ParseSps(
             (i / numSubpicCols) * (sps->SubpicHeightMinus1[0] + 1);
         sps->SubpicWidthMinus1[i] = sps->SubpicWidthMinus1[0];
         sps->SubpicHeightMinus1[i] = sps->SubpicHeightMinus1[0];
+      }
+
+      // Section 6.3.1: the subpictures partition the picture, "with no
+      // overlaps, no gaps, and no CTUs in the union that are outside the
+      // picture". A coded width or height, or the position of a same size
+      // subpicture (Equation 37), must not take the subpicture past the
+      // picture.
+      if (sps->SubpicCtuTopLeftX[i] + sps->SubpicWidthMinus1[i] >=
+              tmpWidthVal ||
+          sps->SubpicCtuTopLeftY[i] + sps->SubpicHeightMinus1[i] >=
+              tmpHeightVal) {
+#ifdef FPRINT_ERRORS
+        fprintf(stderr,
+                "invalid subpicture %" PRIu32 ": CTUs [%" PRIu32 ", %" PRIu32
+                "]x[%" PRIu32 ", %" PRIu32 "] not inside the %" PRIu32
+                "x%" PRIu32 " CTU picture\n",
+                i, sps->SubpicCtuTopLeftX[i],
+                sps->SubpicCtuTopLeftX[i] + sps->SubpicWidthMinus1[i],
+                sps->SubpicCtuTopLeftY[i],
+                sps->SubpicCtuTopLeftY[i] + sps->SubpicHeightMinus1[i],
+                tmpWidthVal, tmpHeightVal);
+#endif  // FPRINT_ERRORS
+        return nullptr;
       }
       if (!sps->sps_independent_subpics_flag) {
         // sps_subpic_treated_as_pic_flag  u(1)
