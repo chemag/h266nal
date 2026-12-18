@@ -8,6 +8,11 @@
 // Do not edit directly.
 
 #include "h266_vps_parser.h"
+#include <algorithm>
+#include <cstdint>
+#include <random>
+#include <string>
+#include <vector>
 #include "h266_common.h"
 #include "rtc_common.h"
 

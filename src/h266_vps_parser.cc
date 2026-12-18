@@ -7,6 +7,8 @@
 
 #include <stdio.h>
 
+#include <array>
+#include <bitset>
 #include <cinttypes>
 #include <cstdint>
 #include <memory>
@@ -717,21 +719,9 @@ void H266VpsParser::VpsState::fdump(FILE* outfp, int indent_level) const {
 #endif  // FDUMP_DEFINE
 
 void H266VpsParser::VpsState::deriveOlsValues() noexcept {
+  // vps_max_layers_minus1 is u(6), so there are at most 64 layers, and a
+  // set of layers fits in a uint64_t mask (bit k is layer k)
   const uint32_t num_layers = vps_max_layers_minus1 + 1;
-
-  // Equation 28: the reference layers of each layer
-  std::vector<std::vector<uint32_t>> dependencyFlag(
-      num_layers, std::vector<uint32_t>(num_layers, 0));
-  for (uint32_t i = 0; i < num_layers; i++) {
-    for (uint32_t j = 0; j < num_layers; j++) {
-      dependencyFlag[i][j] = VpsDirectRefLayerFlag[i][j];
-      for (uint32_t k = 0; k < i; k++) {
-        if (VpsDirectRefLayerFlag[i][k] && dependencyFlag[k][j]) {
-          dependencyFlag[i][j] = 1;
-        }
-      }
-    }
-  }
 
   // Equation 30
   uint32_t olsModeIdc = vps_each_layer_is_an_ols_flag ? 4 : vps_ols_mode_idc;
@@ -746,6 +736,31 @@ void H266VpsParser::VpsState::deriveOlsValues() noexcept {
     TotalNumOlss = 0;
   }
 
+  // Equation 28: the reference layers of each layer, only needed for
+  // vps_ols_mode_idc equal to 2. dependencyMask[i] has bit j set when
+  // dependencyFlag[i][j] is 1. The spec loop sets dependencyFlag[i][j]
+  // when layer i refers directly to layer j, or to a layer k < i that
+  // depends on layer j, so row i is the direct row OR-ed with the
+  // (already complete) rows of its direct reference layers k < i.
+  std::array<uint64_t, 64> dependencyMask = {};
+  if (olsModeIdc == 2) {
+    for (uint32_t i = 0; i < num_layers; i++) {
+      uint64_t direct = 0;
+      for (uint32_t j = 0; j < num_layers; j++) {
+        if (VpsDirectRefLayerFlag[i][j]) {
+          direct |= uint64_t{1} << j;
+        }
+      }
+      uint64_t mask = direct;
+      for (uint32_t k = 0; k < i; k++) {
+        if ((direct >> k) & 1U) {
+          mask |= dependencyMask[k];
+        }
+      }
+      dependencyMask[i] = mask;
+    }
+  }
+
   // Equations 32 and 33
   NumLayersInOls.assign(TotalNumOlss, 0);
   NumMultiLayerOlss = 0;
@@ -758,26 +773,19 @@ void H266VpsParser::VpsState::deriveOlsValues() noexcept {
     } else if (vps_ols_mode_idc == 0 || vps_ols_mode_idc == 1) {
       NumLayersInOls[i] = i + 1;
     } else if (vps_ols_mode_idc == 2) {
-      // vps_ols_output_layer_flag[] keeps the coded order: row 0 is OLS 1
-      std::vector<uint32_t> layerIncludedInOlsFlag(num_layers, 0);
+      // vps_ols_output_layer_flag[] keeps the coded order: row 0 is OLS 1.
+      // layerIncludedInOlsFlag[i][] as a mask: the output layers, and the
+      // reference layers of each output layer
+      const std::vector<uint32_t>& output_layer_flag =
+          vps_ols_output_layer_flag[i - 1];
+      uint64_t layerIncludedInOls = 0;
       for (uint32_t k = 0; k < num_layers; k++) {
-        if (vps_ols_output_layer_flag[i - 1][k]) {
-          layerIncludedInOlsFlag[k] = 1;
-          // the reference layers of an output layer are in the OLS too
-          for (uint32_t r = 0; r < num_layers; r++) {
-            if (dependencyFlag[k][r]) {
-              layerIncludedInOlsFlag[r] = 1;
-            }
-          }
+        if (output_layer_flag[k]) {
+          layerIncludedInOls |= (uint64_t{1} << k) | dependencyMask[k];
         }
       }
-      uint32_t j = 0;
-      for (uint32_t k = 0; k < num_layers; k++) {
-        if (layerIncludedInOlsFlag[k]) {
-          j++;
-        }
-      }
-      NumLayersInOls[i] = j;
+      NumLayersInOls[i] =
+          static_cast<uint32_t>(std::bitset<64>(layerIncludedInOls).count());
     }
     if (NumLayersInOls[i] > 1) {
       NumMultiLayerOlss++;
