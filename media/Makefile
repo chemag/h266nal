@@ -65,15 +65,18 @@ BSF = $(STREAMS:=.bsf)
 
 # vvcC box payloads (FullBox version and flags, then the
 # VvcDecoderConfigurationRecord, without the 8-byte box header), from
-# muxing a stream into MP4 with ffmpeg
+# muxing a stream into MP4 with ffmpeg, except vvc.gci.vvenc.vvcc, which
+# make_vvcc.py writes (ffmpeg's vvcC writer is not a reference for the
+# general_constraint_info field)
 VVCC = \
     vvc.420.8bit.vvenc.vvcc \
-    vvc.ra.uvg266.vvcc
+    vvc.ra.uvg266.vvcc \
+    vvc.gci.vvenc.vvcc
 
 
 all: $(STREAMS) $(BSF) $(VVCC)
 
-.PHONY: all check verify clean
+.PHONY: all check check-vvcc verify clean
 
 
 # random access (GOP 32), 8-bit: IDR_W_RADL, RADL, STSA, TRAIL, 6 temporal
@@ -300,6 +303,11 @@ vvc.gci.vvenc.266: | $(VVENC_GCI)
 	$(VVENC_GCI) $(VV) -i $@.yuv -f 3 --InternalBitDepth 8 -b $@
 	\rm -f $@.yuv
 
+# a vvcC built from the parameter sets by make_vvcc.py (ISO/IEC 14496-15,
+# Section 11.2.4.2), with the general_constraint_info field of the GCI stream
+vvc.gci.vvenc.vvcc: vvc.gci.vvenc.266 make_vvcc.py
+	./make_vvcc.py $< $@
+
 %.vvcc: %.266 extract_box.py
 	ffmpeg -loglevel error -y -i $< -c:v copy -f mp4 $@.mp4
 	./extract_box.py vvcC $@.mp4 $@
@@ -347,6 +355,14 @@ H266NAL ?= ../build/tools/h266nal
 
 check: $(BSF)
 	./check_trace.py --h266nal $(H266NAL) $(STREAMS)
+
+# build a vvcC from the parameter sets of every stream (make_vvcc.py), and
+# check that h266nal parses all of it, and parses the same
+# general_constraints_info() out of its general_constraint_info field as out
+# of the SPS profile_tier_level() (see ../conformance for the conformance
+# bitstreams)
+check-vvcc: $(STREAMS)
+	./check_vvcc.py --h266nal $(H266NAL) $(STREAMS)
 
 clean:
 	\rm -f $(STREAMS) $(BSF) $(VVCC)

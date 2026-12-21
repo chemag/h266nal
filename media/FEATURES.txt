@@ -459,7 +459,8 @@ reason is from their source (writer code) or their parameter checks.
   hardcoded 0), and uvg266 --lossless streams fail the vvdec hash check.
 
 All of the above are covered by the downloaded JVET conformance vectors (see
-../conformance/VECTORS.txt), except recovery point SEI and DUI SEI.
+../conformance/VECTORS.txt), except recovery point SEI and DUI SEI. 135 of
+them have general_constraints_info() (see ../conformance/vvcc.*.txt).
 
 ffmpeg trace coverage notes (affects what the .bsf files can show)
 ==================================================================

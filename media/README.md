@@ -64,12 +64,14 @@ end of FEATURES.txt).
 The vvcC box payloads (the bytes after the 8-byte box header: the FullBox
 version and flags, then the VvcDecoderConfigurationRecord) are what ffmpeg
 writes when muxing a stream into MP4 (`ffmpeg -c:v copy -f mp4`), extracted
-with `extract_box.py`. They feed the vvcC parser unit test and fuzzer.
+with `extract_box.py`, except `vvc.gci.vvenc.vvcc`, which `make_vvcc.py`
+writes (see below). They feed the vvcC parser unit test and fuzzer.
 
 | File                      | From                     | Contents                                                |
 |---------------------------|--------------------------|---------------------------------------------------------|
 | `vvc.420.8bit.vvenc.vvcc` | `vvc.420.8bit.vvenc.266` | 6 sublayers, frame-only constraint, SPS and PPS arrays  |
 | `vvc.ra.uvg266.vvcc`      | `vvc.ra.uvg266.266`      | 2 sublayers, 1 sub-profile, SPS and PPS arrays          |
+| `vvc.gci.vvenc.vvcc`      | `vvc.gci.vvenc.266`      | `make_vvcc.py`: 11-byte constraint info (GCI present)   |
 
 
 # 2. Recipe notes
@@ -152,6 +154,24 @@ how the unit tests of the sub-structures (e.g. `profile_tier_level()` or
 * `./nal_utils.py carray vvc.intra.vvenc.266 0 --no-header`
 * `./nal_utils.py bits vvc.intra.vvenc.266 0 32 72`
 
+`make_vvcc.py` writes a vvcC box payload from the first VPS (if any), SPS,
+and PPS of a stream, from ISO/IEC 14496-15:2022 Section 11.2.4 (not from
+ffmpeg's writer, which is not a reference for the general_constraint_info
+field): the VvcPTLRecord is copied bit for bit from the SPS
+`profile_tier_level()`, so `ptl_frame_only_constraint_flag`,
+`ptl_multilayer_enabled_flag`, and the whole `general_constraints_info()`
+(its alignment bits included) are the `num_bytes_constraint_info` bytes:
+1 with `gci_present_flag` 0, 11 for a GCI with up to 6 additional bits. The
+record cannot describe a 16-bit stream (`bit_depth_minus8` is u(3)).
+
+`check_vvcc.py` builds that vvcC for each stream, and checks that h266nal
+parses all of it (and fails without its last byte), and parses the same
+`general_constraints_info()` out of its `general_constraint_info` field as
+out of the SPS `profile_tier_level()` of the stream. `make check-vvcc` runs
+it on every stream, and `make check-vvcc` in `../conformance` on the
+conformance bitstreams (`vvcc.<name>.txt`: all 433 pass, 135 of them with
+`gci_present_flag` 1).
+
 `check_trace.py` compares, NAL unit by NAL unit, every coded syntax element
 in the ffmpeg trace of a stream with the value that h266nal dumps, in both
 directions (missing, different, and extra fields).
@@ -165,5 +185,7 @@ directions (missing, different, and extra fields).
   checks the 30 KB size limit.
 * `make check` runs `./check_trace.py --h266nal $(H266NAL)` on every stream
   (`H266NAL` defaults to `../build/tools/h266nal`).
+* `make check-vvcc` runs `./check_vvcc.py --h266nal $(H266NAL)` on every
+  stream.
 * `make clean` removes the streams and traces. Scratch YUV files are deleted
   by each recipe.
