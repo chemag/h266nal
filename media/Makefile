@@ -10,6 +10,9 @@
 # * VVENC16: vvenc 1.6.0 (~/proj/vvenc/install), only for the LMCS stream
 #   (the LMCS options are gone from the 1.15 command line).
 # * UVG266: uvg266 0.2.3.
+# * VVENC_GCI: vvenc 1.15.0-dev patched to write general_constraints_info()
+#   (vvenc_gci.patch), only for the GCI stream: no available encoder writes
+#   gci_present_flag 1. See the vvenc-gci target.
 
 VVENC ?= $(HOME)/proj/vvenc/bin/release-static/vvencFFapp
 VVENC16 ?= $(HOME)/proj/vvenc/install/bin/vvencFFapp
@@ -55,7 +58,8 @@ STREAMS = \
     vvc.scc.vvenc.266 \
     vvc.qp.vvenc.266 \
     vvc.deblock.vvenc.266 \
-    vvc.eos.vvenc.266
+    vvc.eos.vvenc.266 \
+    vvc.gci.vvenc.266
 
 BSF = $(STREAMS:=.bsf)
 
@@ -288,6 +292,14 @@ vvc.eos.vvenc.266:
 	    printf '\000\000\000\001\000\261'; } > $@
 	\rm -f $@.yuv $@.1 $@.2
 
+# general_constraints_info() present in the SPS profile_tier_level()
+# (gci_present_flag 1: the constraint flags, gci_num_additional_bits 0), from
+# the patched vvenc (vvenc-gci): random access, 3 frames
+vvc.gci.vvenc.266: | $(VVENC_GCI)
+	$(call SRC420,3)
+	$(VVENC_GCI) $(VV) -i $@.yuv -f 3 --InternalBitDepth 8 -b $@
+	\rm -f $@.yuv
+
 %.vvcc: %.266 extract_box.py
 	ffmpeg -loglevel error -y -i $< -c:v copy -f mp4 $@.mp4
 	./extract_box.py vvcC $@.mp4 $@
@@ -306,6 +318,29 @@ verify: $(STREAMS)
 	  printf '%-28s %6d bytes  vvdec_rc=%d ffmpeg_errors=%d  %s\n' \
 	      $$f $$sz $$vd $$ff $$st; \
 	done
+
+# vvenc patched to write general_constraints_info() (vvenc_gci.patch).
+# VVENC_SRC is copied to VVENC_GCI_DIR, patched, and built there (out of
+# this tree, and without touching the vvenc checkout).
+VVENC_SRC ?= $(HOME)/proj/vvenc
+VVENC_GCI_DIR ?= /tmp/vvenc-gci
+VVENC_GCI ?= $(VVENC_GCI_DIR)/src/bin/release-static/vvencFFapp
+JOBS ?= 8
+
+.PHONY: vvenc-gci
+
+vvenc-gci: $(VVENC_GCI)
+
+$(VVENC_GCI): vvenc_gci.patch
+	\rm -rf $(VVENC_GCI_DIR)
+	mkdir -p $(VVENC_GCI_DIR)
+	rsync -a --exclude build --exclude bin --exclude lib --exclude .git \
+	    $(VVENC_SRC)/ $(VVENC_GCI_DIR)/src/
+	patch -d $(VVENC_GCI_DIR)/src -p1 < vvenc_gci.patch
+	cmake -S $(VVENC_GCI_DIR)/src -B $(VVENC_GCI_DIR)/build \
+	    -DCMAKE_BUILD_TYPE=Release
+	cmake --build $(VVENC_GCI_DIR)/build --parallel $(JOBS) \
+	    --target vvencFFapp
 
 # cross-check the h266nal dump of every stream against its trace
 H266NAL ?= ../build/tools/h266nal

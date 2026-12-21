@@ -52,6 +52,7 @@ it reaches, and the features no available encoder can produce.
 | `vvc.qp.vvenc.266`        | vvenc       | chroma QP mapping tables, chroma QP offset lists, slice and CU QP offsets |
 | `vvc.deblock.vvenc.266`   | vvenc       | deblocking control in the PPS, chroma tool offsets                        |
 | `vvc.eos.vvenc.266`       | vvenc, hand | two coded video sequences with EOS and EOB NAL units                      |
+| `vvc.gci.vvenc.266`       | vvenc, GCI  | `general_constraints_info()` in the SPS PTL (`gci_present_flag` 1)        |
 
 Each `.266.bsf` file is the `ffmpeg -bsf:v trace_headers` dump of the
 matching stream, used as the reference when writing the unit tests, and by
@@ -112,6 +113,19 @@ with an end of sequence NAL unit (`00 00 00 01 00 a9`) between them, and an
 end of bitstream NAL unit (`00 00 00 01 00 b1`) at the end, written with
 `printf`. vvdec and ffmpeg decode the 6 frames; ffmpeg's trace does not show
 the EOS and EOB units.
+
+`vvc.gci.vvenc.266`: no available encoder writes `gci_present_flag` 1
+(vvenc computes the constraint flags from its configuration, but leaves
+`gci_present_flag` 0; uvg266 hardcodes 0). This stream comes from vvenc
+1.15 patched to set it (`vvenc_gci.patch`): `make vvenc-gci` copies
+`VVENC_SRC` (`~/proj/vvenc`) to `VVENC_GCI_DIR` (`/tmp/vvenc-gci`), applies
+the patch, and builds `vvencFFapp` there. The patch also fixes the two
+fields vvenc would write out of range:
+`gci_sixteen_minus_max_bitdepth_constraint_idc` (16 minus the bit depth, not
+minus the bit depth minus 8) and
+`gci_three_minus_max_log2_ctu_size_constraint_idc` (vvenc left the CTU size
+constraint at 0). The 20 `gci_no_*_constraint_flag` set to 1 all match a
+tool the SPS has off, and vvdec and ffmpeg decode the stream.
 
 `vvc.hrd.vvenc.266`: vvenc only writes the HRD SEIs with rate control on
 (`--TargetBitrate`). `--SEIDecodingUnitInfo` writes nothing:

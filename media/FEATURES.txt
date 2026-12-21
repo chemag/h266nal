@@ -393,6 +393,17 @@ vvc.eos.vvenc.266 (2334 bytes): EOS and EOB NAL units
   sps_bitdepth_minus8 = 2 (x3)
   ph_pic_order_cnt_lsb = 0,1,2 (x6)
 
+vvc.gci.vvenc.266 (1177 bytes): general_constraints_info(), patched vvenc
+  NAL units (byte scan): STSA(1)x1 RADL(2)x1 IDR_W_RADL(7)x1 SPS(15)x1 PPS(16)x1 layers=0
+  gci_present_flag = 1 (x2)
+  gci_sixteen_minus_max_bitdepth_constraint_idc = 6 (x2)
+  gci_three_minus_max_chroma_format_constraint_idc = 2 (x2)
+  gci_three_minus_max_log2_ctu_size_constraint_idc = 2 (x2)
+  gci_no_lfnst_constraint_flag = 1 (x2)
+  gci_num_additional_bits = 0 (x2)
+  20 gci_no_*_constraint_flag = 1, each for a tool the SPS has off
+  (e.g. sps_lfnst_enabled_flag = 0 (x2))
+
 Features NOT reached by any available encoder
 =============================================
 
@@ -425,6 +436,11 @@ reason is from their source (writer code) or their parameter checks.
   only present for 4:4:4): neither encoder implements them (both writers
   hardcode the flags to 0), and palette is in practice a 4:4:4 tool.
 * Virtual boundaries: not implemented in either encoder.
+* general_constraints_info() (gci_present_flag = 1): vvenc fills in the
+  constraint flags from its configuration but never sets gci_present_flag,
+  and uvg266 writes 0. vvc.gci.vvenc.266 comes from vvenc patched to set it
+  (vvenc_gci.patch, which also fixes the two fields vvenc would write out of
+  range).
 * VPS, multi-layer (OLS, inter-layer prediction), OPI: both encoders are
   single layer and write no VPS (sps_video_parameter_set_id = 0).
 * Mixed NAL unit types in a picture: needs subpictures.

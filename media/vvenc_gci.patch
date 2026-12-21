@@ -1,0 +1,22 @@
+Make vvenc write general_constraints_info() (gci_present_flag 1) in the
+profile_tier_level() of its SPS, for the h266nal GCI test stream. vvenc
+fills in the constraint flags from its configuration, but never sets
+gci_present_flag. Also fix the two fields it would write out of range:
+gci_sixteen_minus_max_bitdepth_constraint_idc is 16 minus the bit depth
+(not minus the bit depth - 8), and maxLog2CtuSizeConstraintIdc was left 0
+(gci_three_minus_max_log2_ctu_size_constraint_idc 8, which does not fit
+in its 2 bits).
+--- a/source/Lib/EncoderLib/EncGOP.cpp
++++ b/source/Lib/EncoderLib/EncGOP.cpp
+@@ -867,8 +867,10 @@ void EncGOP::xInitDCI(DCI &dci, const SPS &sps, const int dciId) const
+ 
+ void EncGOP::xInitConstraintInfo(ConstraintInfo &ci) const
+ {
++  ci.gciPresent                                   = true;
+   ci.intraOnlyConstraintFlag                      = m_pcEncCfg->m_intraOnlyConstraintFlag;
+-  ci.maxBitDepthConstraintIdc                     = m_pcEncCfg->m_bitDepthConstraintValue - 8;
++  ci.maxBitDepthConstraintIdc                     = m_pcEncCfg->m_bitDepthConstraintValue;
++  ci.maxLog2CtuSizeConstraintIdc                  = floorLog2( m_pcEncCfg->m_CTUSize );
+   ci.maxChromaFormatConstraintIdc                 = m_pcEncCfg->m_internChromaFormat;
+   ci.onePictureOnlyConstraintFlag                 = false;
+   ci.lowerBitRateConstraintFlag                   = false;
